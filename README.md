@@ -1,65 +1,87 @@
-# Buyer Lead Intake App
 
-A minimal-but-solid Next.js (App Router) + TypeScript app to capture, list, search/filter, import/export, and manage **buyer leads**.
+# Buyer Leads – Short README
 
-- **Framework:** Next.js (App Router) + TypeScript
-- **DB:** SQLite via Drizzle ORM + migrations
-- **Validation:** Zod (client + server)
-- **Auth:** Simple demo login (email only). Anyone logged in can read all buyers; edit/delete **only your own**. (Role `admin` can edit all.)
-- **SSR List:** Real server-side pagination, URL-synced filters, debounced search, sort by `updatedAt desc`.
-- **Import/Export:** CSV import with per-row validation + transactional insert; export respects current filters/search/sort.
-- **Nice-to-haves:** Tag chip input with typeahead; status quick-action in table; basic full-text-like search (LIKE on `fullName`, `email`, `notes`).
-- **Quality:** One unit test (CSV row validator), simple rate limit on create/update, error boundary, empty states, a11y basics.
+## Setup & Run (Windows-friendly)
 
-## Quickstart
+**Prereqs:** Node.js **20 LTS** (e.g., 20.17.0), Git.
 
-```bash
-pnpm i        # or npm i / yarn
-pnpm generate # builds drizzle SQL from schema (optional — migrations are already included)
-pnpm migrate  # run migrations to ./.data/sqlite.db
-pnpm seed     # create a demo and admin user
-pnpm dev
-```
+1) **Install deps**
+powershell
+npm install
+`
 
-Open **http://localhost:3000** → Login with any email (no email sent; this is a demo login per assignment).
+2. **Env**
 
-## Design Notes
+* Copy `.env.local.example` → `.env.local` (defaults work for local SQLite).
+* Uses Drizzle + `better-sqlite3` (no external DB required).
 
-- **Validation lives** in `src/lib/validation.ts` and is reused on server routes.
-- **SSR vs client:** `/buyers` is a Server Component using `searchParams` for filters & pagination. The filter/search controls are a small Client Component that pushes URL updates (debounced search).
-- **Ownership enforcement:** Implemented in API route handlers and edit forms via `getCurrentUser()` (see `src/lib/auth.ts`). Non-owners get 403 on edit/delete unless `role === "admin"`.
-- **Concurrency control:** `updatedAt` is sent as hidden field and checked in update route; stale updates return `409` with a friendly message.
-- **Rate limiting:** In-memory limiter keyed by `userId + route`, window 30s/allow 10 ops (sufficient for assignment; swap with Redis for prod).
-- **Migrations:** `drizzle/migrations/0000_init.sql` defines schema (users, buyers, buyer_history).
+3. **Generate & apply migrations**
 
-## What’s done vs skipped
+powershell
+npm run generate   # drizzle-kit generate (creates SQL in /drizzle)
+npm run migrate    # drizzle-kit migrate (applies SQL to the local SQLite DB)
 
-- ✅ All mandatory features from the brief (CRUD, SSR list, filters/search/sort, URL sync, CSV import/export, per-row errors, transactional import, ownership checks, Zod validation both sides, unit test, rate limit, error boundary, a11y labels and aria-live announcements).
-- ⏭️ No external email magic link provider; assignment allows **demo login**, which is implemented.
-- ⏭️ No Vercel deploy needed.
 
-## Scripts
+4. **Seed demo data**
 
-- `pnpm migrate` — runs SQL migrations to `.data/sqlite.db`
-- `pnpm seed` — seeds demo users
-- `pnpm test` — runs Vitest (CSV row validator)
+powershell
+npm run seed
 
-## CSV Format
 
-Headers (exact):
+Creates `admin@example.com`, `agent1@example.com`, `agent2@example.com` and several leads.
 
-```
-fullName,email,phone,city,propertyType,bhk,purpose,budgetMin,budgetMax,timeline,source,notes,tags,status
-```
+5. **Run locally**
 
-- `tags` is a comma-separated list.
-- Unknown enums → error.
-- Inserts only valid rows inside a **transaction**; row-level errors are reported back to the UI.
+powershell
+npm run dev
 
-## Accessibility
 
-Inputs use `<label>` with `htmlFor`, errors are announced in a polite `aria-live` region, keyboard focus states are visible.
+Open **[http://localhost:3000](http://localhost:3000)** → Sign in via `/login` with any of the emails above.
 
 ---
 
-**Enjoy building — and grading!**
+## Design Notes (validation, SSR vs client, ownership)
+
+**Validation**
+
+* Central Zod schemas in `src/lib/validation.ts` (buyer input, CSV rows).
+* **Client** forms use the same constraints (inline messages).
+* **Server** APIs re-validate every request (source of truth), incl. CSV import (per-row errors).
+
+**SSR vs Client**
+
+* `/buyers` (list) is **SSR**: pagination (size 10), filter/search parsing, `updatedAt desc` sorting all run on the server for correctness and performance.
+* `src/app/buyers/filters.tsx` is **client**: debounced search (400ms) + URL-synced filters (`city, propertyType, status, timeline`).
+* `/buyers/[id]` edit uses a **client** form component for UX; server enforces concurrency via hidden `updatedAt` (returns 409 if stale).
+* Quick status updates submit to a POST route and **redirect back** (no nested forms; no hydration traps).
+
+**Ownership & Auth**
+
+* Demo email login sets a session cookie; `getCurrentUser()` resolves the user on the server.
+* **Read:** any logged-in user can see all leads.
+* **Write:** update/delete require `ownerId === currentUser.id`; **admin** can edit/delete all.
+* History (`buyer_history`) captures field diffs with `changedBy`, `changedAt`.
+* Simple **rate limit** guards create/update endpoints.
+* Delete cascades: history rows deleted first → then the buyer (avoids FK errors).
+
+---
+
+## What’s Done vs Skipped (and why)
+
+**Done**
+
+* Full CRUD for buyers with Zod on client/server, concurrency check, change history.
+* SSR list with real pagination, URL-synced filters, debounced search by fullName/phone/email.
+* CSV **import** (≤200 rows, per-row validation, single **transaction** for valid rows) and **export** (respects current filters/search/sort).
+* Ownership enforcement + simple email auth (admin vs user).
+* Rate limiting, accessible labels/focus, error/empty states, and one unit test (validator).
+
+**Skipped / Deferred**
+
+* **Tag typeahead** (chips/autocomplete) → kept tags as a simple comma list to prioritize core flows.
+* **Optimistic edits with rollback** → server-verified updates with clear feedback favored for predictability.
+* **File uploads / attachmentUrl** → out of scope for the mini-CRM; easy to add later.
+* **Full-text search across notes** → current search covers name/phone/email; FT index left out for simplicity.
+
+
+```
