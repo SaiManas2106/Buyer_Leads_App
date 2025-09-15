@@ -1,0 +1,126 @@
+:root {
+  --bg: #0b0e14;
+  --panel: #121725;
+  --muted: #8b93a7;
+  --text: #e7ecf3;
+  --border: #23293a;
+  --primary: #4f8cff;
+  --primary-contrast: #0b0e14;
+  --danger: #ff6b6b;
+  --focus: #ffd166;
+  --ring: 2px;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 20px rgb(0 0 0 / 0.25);
+}
+
+html:not(.dark) {
+  --bg: #f7f8fb;
+  --panel: #ffffff;
+  --muted: #5b647a;
+  --text: #0f1523;
+  --border: #e2e8f0;
+  --primary: #2b6cb0;
+  --primary-contrast: #ffffff;
+  --danger: #e53e3e;
+  --focus: #b7791f;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* Layout containers */
+.container { width: min(1100px, 92%); margin-inline: auto; }
+.main { padding: 24px 0 56px; }
+
+/* Header / footer */
+.site-header {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in oklab, var(--panel) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: saturate(1.2) blur(6px);
+}
+.site-footer { border-top: 1px solid var(--border); padding: 16px 0; background: var(--panel); }
+
+.brand {
+  font-weight: 700; letter-spacing: 0.2px; color: var(--text); text-decoration: none;
+  padding: 12px 0; display: inline-block;
+}
+.nav-link { color: var(--text); opacity: 0.85; text-decoration: none; padding: 12px 4px; border-radius: 8px; }
+.nav-link:hover { opacity: 1; }
+
+/* Primitives used by your pages */
+.row { display: flex; align-items: center; gap: 8px; }
+.stack { display: grid; gap: 16px; }
+.grid { display: grid; }
+.help { color: var(--muted); font-size: 0.9rem; }
+
+.table {
+  width: 100%;
+  border-collapse: separate; border-spacing: 0;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow);
+}
+.table thead th {
+  text-align: left; font-weight: 600; font-size: 0.9rem; color: var(--muted);
+  background: color-mix(in oklab, var(--panel) 92%, transparent);
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+}
+.table tbody td {
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+}
+.table tbody tr:last-child td { border-bottom: 0; }
+
+.input, select.input, textarea.input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: color-mix(in oklab, var(--panel) 96%, transparent);
+  color: var(--text);
+  outline: none; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.input:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 var(--ring) color-mix(in oklab, var(--focus) 35%, transparent);
+}
+
+.btn {
+  appearance: none; border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; background: var(--primary); color: var(--primary-contrast);
+  font-weight: 600; cursor: pointer; transition: transform .06s ease, box-shadow .15s ease, opacity .15s ease;
+  box-shadow: var(--shadow);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--text); border-color: var(--border); box-shadow: none; }
+.btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
+
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+small.help { display: block; margin-top: 6px; }
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* SR-only (for form errors announced) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+
+.table tbody td { vertical-align: middle; }  /* avoid odd baseline overlap */
+.btn { display: inline-flex; align-items: center; justify-content: center; } /* prevent squish */
+.btn.small { padding: 6px 10px; font-size: 0.9rem; } /* header buttons */
+
+select { max-width: 100%; }  /* prevent overflow in narrow cells */
+
+/* Optional: make cells wrap elegantly on small widths */
+@media (max-width: 720px) {
+  .table { font-size: 0.95rem; }
+  .nav-link { display: none; } /* keep header compact on phones */
+}
+

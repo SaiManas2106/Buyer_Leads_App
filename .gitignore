@@ -1,0 +1,34 @@
+# Node / Next.js
+node_modules/
+.next/
+out/
+.next/cache/
+*.tsbuildinfo
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# OS / tooling
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Coverage
+coverage/
+
+# SQLite (local dbs only; migrations stay tracked)
+*.sqlite
+*.sqlite3
+*.db
+dev.db
+
+# Vercel
+.vercel/
